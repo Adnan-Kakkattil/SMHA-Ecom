@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMHA — Premium E-Commerce</title>
+    <meta name="description" content="SMHA E-Commerce Platform — Shop the extraordinary.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ── Reset & Tokens ─────────────────────────────────── */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-deep:    #0a0a0c;
+            --bg-surface: #121216;
+            --bg-card:    rgba(255, 255, 255, 0.035);
+            --border:     rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(212, 175, 110, 0.5);
+
+            --text-primary:   #f0ece4;
+            --text-secondary: #8a8690;
+            --text-muted:     #555159;
+
+            --accent:       #d4af6e;
+            --accent-hover: #e4c48e;
+            --accent-glow:  rgba(212, 175, 110, 0.15);
+
+            --danger:  #c0392b;
+            --success: #27ae60;
+
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body:    'DM Sans', system-ui, sans-serif;
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html { font-size: 16px; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Ambient Background ─────────────────────────────── */
+        .ambient {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            overflow: hidden;
+        }
+        .ambient .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            opacity: 0.12; animation: drift 18s ease-in-out infinite alternate;
+        }
+        .ambient .orb:nth-child(1) {
+            width: 600px; height: 600px; background: #d4af6e;
+            top: -15%; left: -10%;
+        }
+        .ambient .orb:nth-child(2) {
+            width: 500px; height: 500px; background: #6e8cd4;
+            bottom: -20%; right: -10%; animation-delay: -6s;
+            animation-direction: alternate-reverse;
+        }
+        .ambient .orb:nth-child(3) {
+            width: 350px; height: 350px; background: #8b6ed4;
+            top: 50%; left: 60%; animation-delay: -12s;
+        }
+        @keyframes drift {
+            0%   { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, -40px) scale(1.15); }
+        }
+
+        /* ── Grain Overlay ──────────────────────────────────── */
+        .grain {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 180px;
+        }
+
+        /* ── Layout Shell ───────────────────────────────────── */
+        .shell {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; padding: 2rem 1.25rem;
+        }
+
+        /* ── Logo / Brand ───────────────────────────────────── */
+        .brand {
+            text-align: center; margin-bottom: 2.5rem;
+            animation: fadeDown 0.8s ease-out both;
+        }
+        .brand-mark {
+            font-family: var(--font-display); font-size: 2.4rem;
+            font-weight: 700; letter-spacing: 0.08em;
+            background: linear-gradient(135deg, var(--accent) 0%, #f0e0c0 50%, var(--accent) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s ease-in-out infinite;
+        }
+        .brand-sub {
+            font-size: 0.78rem; letter-spacing: 0.28em; text-transform: uppercase;
+            color: var(--text-muted); margin-top: 0.3rem; font-weight: 400;
+        }
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% center; }
+            50%      { background-position: 200% center; }
+        }
+
+        /* ── Card ───────────────────────────────────────────── */
+        .card {
+            width: 100%; max-width: 440px;
+            background: var(--bg-card);
+            backdrop-filter: blur(40px) saturate(1.2);
+            -webkit-backdrop-filter: blur(40px) saturate(1.2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2.2rem;
+            position: relative;
+        }
+        .card::before {
+            content: ''; position: absolute; inset: -1px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(160deg, rgba(212,175,110,0.12) 0%, transparent 40%);
+            z-index: -1; pointer-events: none;
+        }
+
+        .card-title {
+            font-family: var(--font-display); font-size: 1.65rem;
+            font-weight: 600; margin-bottom: 0.3rem;
+        }
+        .card-subtitle {
+            font-size: 0.88rem; color: var(--text-secondary);
+            margin-bottom: 2rem; line-height: 1.5;
+        }
+
+        /* ── View Transitions ───────────────────────────────── */
+        .view { display: none; }
+        .view.active {
+            display: block;
+            animation: fadeScale 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes fadeScale {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Form Fields ────────────────────────────────────── */
+        .field {
+            margin-bottom: 1.35rem; position: relative;
+        }
+        .field label {
+            display: block; font-size: 0.75rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--text-secondary); margin-bottom: 0.55rem;
+        }
+        .field input {
+            width: 100%; padding: 0.85rem 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary); font-size: 0.95rem;
+            font-family: var(--font-body);
+            transition: border-color var(--transition), box-shadow var(--transition),
+                        background var(--transition);
+            outline: none;
+        }
+        .field input::placeholder {
+            color: var(--text-muted); font-weight: 300;
+        }
+        .field input:focus {
+            border-color: var(--border-focus);
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .field-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+        }
+
+        /* ── Password Toggle ────────────────────────────────── */
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 3rem; }
+        .toggle-pw {
+            position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer;
+            color: var(--text-muted); font-size: 1.15rem; padding: 0.25rem;
+            transition: color var(--transition);
+        }
+        .toggle-pw:hover { color: var(--text-secondary); }
+
+        /* ── Buttons ────────────────────────────────────────── */
+        .btn {
+            width: 100%; padding: 0.95rem 1.5rem;
+            border: none; border-radius: var(--radius-sm);
+            font-family: var(--font-body); font-size: 0.92rem;
+            font-weight: 600; letter-spacing: 0.04em;
+            cursor: pointer; position: relative; overflow: hidden;
+            transition: all var(--transition);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #c9a050);
+            color: #0a0a0c;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-hover), #d4af6e);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(212, 175, 110, 0.25);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled {
+            opacity: 0.5; cursor: not-allowed; transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        .btn-outline:hover {
+            border-color: var(--accent); color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        /* ── Spinner inside button ──────────────────────────── */
+        .btn .spinner {
+            display: none; width: 18px; height: 18px;
+            border: 2px solid transparent;
+            border-top-color: currentColor; border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 0.5rem; vertical-align: middle;
+        }
+        .btn.loading .spinner { display: inline-block; }
+        .btn.loading .btn-text { opacity: 0.7; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Toast ──────────────────────────────────────────── */
+        .toast-container {
+            position: fixed; top: 1.5rem; right: 1.5rem; z-index: 1000;
+            display: flex; flex-direction: column; gap: 0.6rem;
+        }
+        .toast {
+            padding: 0.85rem 1.3rem; border-radius: var(--radius-sm);
+            font-size: 0.85rem; font-weight: 500;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            animation: toastIn 0.4s ease-out both;
+            max-width: 360px;
+        }
+        .toast.success {
+            background: rgba(39, 174, 96, 0.15); color: #6ddb9e;
+            border-color: rgba(39, 174, 96, 0.25);
+        }
+        .toast.error {
+            background: rgba(192, 57, 43, 0.15); color: #e88078;
+            border-color: rgba(192, 57, 43, 0.25);
+        }
+        .toast.exit { animation: toastOut 0.3s ease-in both; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(30px) scale(0.95); }
+            to   { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(30px) scale(0.95); }
+        }
+
+        /* ── Link / Footer ──────────────────────────────────── */
+        .switch-link {
+            text-align: center; margin-top: 1.6rem;
+            font-size: 0.85rem; color: var(--text-secondary);
+        }
+        .switch-link a {
+            color: var(--accent); text-decoration: none;
+            font-weight: 600; cursor: pointer;
+            transition: color var(--transition);
+        }
+        .switch-link a:hover { color: var(--accent-hover); }
+
+        /* ── Profile View ───────────────────────────────────── */
+        .profile-header {
+            display: flex; align-items: center; gap: 1.3rem;
+            margin-bottom: 2rem;
+        }
+        .avatar {
+            width: 68px; height: 68px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8b6ed4);
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-display); font-size: 1.5rem;
+            font-weight: 700; color: #0a0a0c; flex-shrink: 0;
+            box-shadow: 0 4px 20px rgba(212, 175, 110, 0.25);
+        }
+        .profile-name {
+            font-family: var(--font-display); font-size: 1.4rem; font-weight: 600;
+        }
+        .profile-email {
+            font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.15rem;
+        }
+
+        .profile-grid {
+            display: grid; gap: 0.1rem; margin-bottom: 2rem;
+        }
+        .profile-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .profile-row:last-child { border-bottom: none; }
+        .profile-label {
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--text-muted);
+        }
+        .profile-value {
+            font-size: 0.92rem; color: var(--text-primary); text-align: right;
+        }
+
+        .badge {
+            display: inline-block; padding: 0.25rem 0.7rem;
+            border-radius: 100px; font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.04em; text-transform: uppercase;
+        }
+        .badge-active {
+            background: rgba(39, 174, 96, 0.15); color: #6ddb9e;
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+        .badge-inactive {
+            background: rgba(192, 57, 43, 0.15); color: #e88078;
+            border: 1px solid rgba(192, 57, 43, 0.2);
+        }
+        .badge-role {
+            background: var(--accent-glow); color: var(--accent);
+            border: 1px solid rgba(212, 175, 110, 0.2);
+        }
+
+        /* ── Responsive ─────────────────────────────────────── */
+        @media (max-width: 480px) {
+            .card { padding: 2rem 1.5rem; }
+            .field-row { grid-template-columns: 1fr; }
+            .brand-mark { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient background -->
+    <div class="ambient">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+    <div class="grain"></div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main shell -->
+    <div class="shell">
+        <div class="brand">
+            <div class="brand-mark">SMHA</div>
+            <div class="brand-sub">Premium E-Commerce</div>
+        </div>
+
+        <!-- ═══════════ SIGNUP VIEW ═══════════ -->
+        <div class="view active" id="signupView">
+            <div class="card">
+                <h1 class="card-title">Create Account</h1>
+                <p class="card-subtitle">Join SMHA and discover something extraordinary.</p>
+                <form id="signupForm" autocomplete="off">
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="signupFirstName">First Name</label>
+                            <input type="text" id="signupFirstName" placeholder="John" required>
+                        </div>
+                        <div class="field">
+                            <label for="signupLastName">Last Name</label>
+                            <input type="text" id="signupLastName" placeholder="Doe" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="signupPhone">Phone (optional)</label>
+                        <input type="tel" id="signupPhone" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="field">
+                        <label for="signupPassword">Password</label>
+                        <div class="password-wrap">
+                            <input type="password" id="signupPassword" placeholder="Min. 8 characters" minlength="8" required>
+                            <button type="button" class="toggle-pw" data-target="signupPassword" aria-label="Toggle password visibility">👁</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="signupBtn">
+                        <span class="spinner"></span>
+                        <span class="btn-text">Create Account</span>
+                    </button>
+                </form>
+                <div class="switch-link">
+                    Already have an account? <a onclick="showView('loginView')">Sign in</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ LOGIN VIEW ═══════════ -->
+        <div class="view" id="loginView">
+            <div class="card">
+                <h1 class="card-title">Welcome Back</h1>
+                <p class="card-subtitle">Sign in to continue your journey.</p>
+                <form id="loginForm" autocomplete="off">
+                    <div class="field">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="loginPassword">Password</label>
+                        <div class="password-wrap">
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                            <button type="button" class="toggle-pw" data-target="loginPassword" aria-label="Toggle password visibility">👁</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="loginBtn">
+                        <span class="spinner"></span>
+                        <span class="btn-text">Sign In</span>
+                    </button>
+                </form>
+                <div class="switch-link">
+                    Don't have an account? <a onclick="showView('signupView')">Create one</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ PROFILE VIEW ═══════════ -->
+        <div class="view" id="profileView">
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar" id="profileAvatar">—</div>
+                    <div>
+                        <div class="profile-name" id="profileName">—</div>
+                        <div class="profile-email" id="profileEmail">—</div>
+                    </div>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="profile-row">
+                        <span class="profile-label">Phone</span>
+                        <span class="profile-value" id="profilePhone">—</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Role</span>
+                        <span class="profile-value" id="profileRole">—</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Status</span>
+                        <span class="profile-value" id="profileStatus">—</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Verified</span>
+                        <span class="profile-value" id="profileVerified">—</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Member Since</span>
+                        <span class="profile-value" id="profileCreated">—</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-outline" onclick="logout()" id="logoutBtn">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── Config ─────────────────────────────────────────────
+        const API = '/api/v1/auth';
+
+        // ── View Router ────────────────────────────────────────
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (target) {
+                // Force re-trigger animation
+                target.style.animation = 'none';
+                target.offsetHeight; // reflow
+                target.style.animation = '';
+                target.classList.add('active');
+            }
+        }
+
+        // ── Toast System ───────────────────────────────────────
+        function toast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('exit');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        // ── Button Loading State ───────────────────────────────
+        function setLoading(btn, loading) {
+            btn.classList.toggle('loading', loading);
+            btn.disabled = loading;
+        }
+
+        // ── Password Toggle ────────────────────────────────────
+        document.querySelectorAll('.toggle-pw').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                const isPw = input.type === 'password';
+                input.type = isPw ? 'text' : 'password';
+                btn.textContent = isPw ? '🙈' : '👁';
+            });
+        });
+
+        // ── SIGNUP ─────────────────────────────────────────────
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('signupBtn');
+            setLoading(btn, true);
+
+            const payload = {
+                first_name: document.getElementById('signupFirstName').value.trim(),
+                last_name:  document.getElementById('signupLastName').value.trim(),
+                email:      document.getElementById('signupEmail').value.trim(),
+                phone:      document.getElementById('signupPhone').value.trim() || null,
+                password:   document.getElementById('signupPassword').value,
+            };
+
+            try {
+                const res = await fetch(`${API}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.detail || 'Signup failed');
+                }
+
+                toast('Account created! Please sign in.', 'success');
+                document.getElementById('signupForm').reset();
+
+                // Pre-fill the login email
+                document.getElementById('loginEmail').value = payload.email;
+                setTimeout(() => showView('loginView'), 600);
+            } catch (err) {
+                toast(err.message, 'error');
+            } finally {
+                setLoading(btn, false);
+            }
+        });
+
+        // ── LOGIN ──────────────────────────────────────────────
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            setLoading(btn, true);
+
+            const payload = {
+                email:    document.getElementById('loginEmail').value.trim(),
+                password: document.getElementById('loginPassword').value,
+            };
+
+            try {
+                const res = await fetch(`${API}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.detail || 'Login failed');
+                }
+
+                localStorage.setItem('smha_token', data.access_token);
+                toast(`Welcome back, ${data.user.first_name}!`, 'success');
+                document.getElementById('loginForm').reset();
+
+                setTimeout(() => loadProfile(), 400);
+            } catch (err) {
+                toast(err.message, 'error');
+            } finally {
+                setLoading(btn, false);
+            }
+        });
+
+        // ── LOAD PROFILE ───────────────────────────────────────
+        async function loadProfile() {
+            const token = localStorage.getItem('smha_token');
+            if (!token) {
+                showView('loginView');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                });
+
+                if (!res.ok) {
+                    localStorage.removeItem('smha_token');
+                    throw new Error('Session expired. Please sign in again.');
+                }
+
+                const user = await res.json();
+
+                // Populate profile
+                const initials = (user.first_name[0] + user.last_name[0]).toUpperCase();
+                document.getElementById('profileAvatar').textContent = initials;
+                document.getElementById('profileName').textContent = `${user.first_name} ${user.last_name}`;
+                document.getElementById('profileEmail').textContent = user.email;
+                document.getElementById('profilePhone').textContent = user.phone || 'Not provided';
+                document.getElementById('profileRole').innerHTML =
+                    `<span class="badge badge-role">${user.role}</span>`;
+                document.getElementById('profileStatus').innerHTML = user.is_active
+                    ? '<span class="badge badge-active">Active</span>'
+                    : '<span class="badge badge-inactive">Inactive</span>';
+                document.getElementById('profileVerified').innerHTML = user.is_verified
+                    ? '<span class="badge badge-active">Verified</span>'
+                    : '<span class="badge badge-inactive">Unverified</span>';
+                document.getElementById('profileCreated').textContent =
+                    new Date(user.created_at).toLocaleDateString('en-IN', {
+                        day: 'numeric', month: 'long', year: 'numeric'
+                    });
+
+                showView('profileView');
+            } catch (err) {
+                toast(err.message, 'error');
+                showView('loginView');
+            }
+        }
+
+        // ── LOGOUT ─────────────────────────────────────────────
+        function logout() {
+            localStorage.removeItem('smha_token');
+            toast('Signed out successfully.', 'success');
+            showView('loginView');
+        }
+
+        // ── Init: check for existing session ───────────────────
+        (function init() {
+            const token = localStorage.getItem('smha_token');
+            if (token) {
+                loadProfile();
+            } else {
+                showView('signupView');
+            }
+        })();
+    </script>
+</body>
+</html>
